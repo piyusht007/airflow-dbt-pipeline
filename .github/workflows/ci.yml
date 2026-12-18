@@ -46,13 +46,16 @@ jobs:
         run: python -m pipeline.generate_data --start 2026-01-01 --days 14 --out data/raw
       - name: dbt build (seeds, snapshots, models, tests)
         working-directory: dbt
-        run: dbt build --target ci --vars '{run_date: "2026-01-14"}'
+        run: |
+          dbt build --target ci --vars '{run_date: "2026-01-14"}'
       - name: dbt build again (incremental path + idempotency)
         working-directory: dbt
-        run: dbt build --target ci --vars '{run_date: "2026-01-14"}'
+        run: |
+          dbt build --target ci --vars '{run_date: "2026-01-14"}'
       - name: dbt docs generate
         working-directory: dbt
-        run: dbt docs generate --target ci --vars '{run_date: "2026-01-14"}'
+        run: |
+          dbt docs generate --target ci --vars '{run_date: "2026-01-14"}'
       - uses: actions/upload-artifact@v5
         with:
           name: dbt-docs
