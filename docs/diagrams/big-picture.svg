@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="640" viewBox="0 0 1040 640" role="img" aria-labelledby="title desc">
+<title id="title">How one day of data moves through the pipeline</title>
+<desc id="desc">A seeded Python generator writes one Parquet folder per day. An Apache Airflow DAG runs four tasks per day: land the raw partition, validate it, run dbt build against DuckDB for that run date, then run data quality checks. Inside DuckDB, dbt turns raw files into staging views, intermediate models, SCD Type 2 snapshots and marts. GitHub Actions runs the same build offline on every push.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#59636e"/></marker></defs>
+<rect x="0.5" y="0.5" width="1039" height="639" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="34" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="18" font-weight="700" fill="#1f2328" text-anchor="start">How one day of data moves through the pipeline</text>
+<text x="24" y="54" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">Airflow decides when and in what order. dbt decides what the tables look like. DuckDB stores them.</text>
+<rect x="20" y="70" width="1000" height="108" rx="10" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<rect x="34" y="82" width="124.9" height="20" rx="10" fill="#ddf4ff" stroke="#0969da" stroke-width="1"/>
+<text x="96.45" y="96" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#0969da" text-anchor="middle">Apache Airflow 2.x</text>
+<text x="34" y="126" font-family="ui-monospace, SFMono-Regular, &apos;SF Mono&apos;, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="13" font-weight="600" fill="#0969da" text-anchor="start">DAG support_daily</text>
+<text x="34" y="144" font-family="ui-monospace, SFMono-Regular, &apos;SF Mono&apos;, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="400" fill="#59636e" text-anchor="start">@daily · catchup=True</text>
+<text x="34" y="160" font-family="ui-monospace, SFMono-Regular, &apos;SF Mono&apos;, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="11" font-weight="400" fill="#59636e" text-anchor="start">max_active_runs=1</text>
+<rect x="215" y="104" width="190" height="54" rx="8" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+<text x="310" y="126" font-family="ui-monospace, SFMono-Regular, &apos;SF Mono&apos;, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12.5" font-weight="600" fill="#1f2328" text-anchor="middle">land_raw_partition</text>
+<text x="310" y="145" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="middle">write dt=ds Parquet</text>
+<path d="M407,131 L427,131" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="430" y="104" width="190" height="54" rx="8" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+<text x="525" y="126" font-family="ui-monospace, SFMono-Regular, &apos;SF Mono&apos;, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12.5" font-weight="600" fill="#1f2328" text-anchor="middle">validate_landing</text>
+<text x="525" y="145" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="middle">rows · columns · keys</text>
+<path d="M622,131 L642,131" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="645" y="104" width="190" height="54" rx="8" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+<text x="740" y="126" font-family="ui-monospace, SFMono-Regular, &apos;SF Mono&apos;, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12.5" font-weight="600" fill="#1f2328" text-anchor="middle">dbt_build</text>
+<text x="740" y="145" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="middle">dbt build, run_date = ds</text>
+<path d="M837,131 L857,131" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="860" y="104" width="150" height="54" rx="8" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/>
+<text x="935" y="126" font-family="ui-monospace, SFMono-Regular, &apos;SF Mono&apos;, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12.5" font-weight="600" fill="#1f2328" text-anchor="middle">data_quality</text>
+<text x="935" y="145" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" fill="#59636e" text-anchor="middle">read-only checks</text>
+<text x="1006" y="94" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" font-style="italic" fill="#59636e" text-anchor="end">one run per logical date (ds)</text>
+<rect x="20" y="214" width="170" height="196" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+<text x="32" y="236" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#9a6700" text-anchor="start">Synthetic source</text>
+<text x="32" y="256" font-family="ui-monospace, SFMono-Regular, &apos;SF Mono&apos;, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12" font-weight="400" fill="#1f2328" text-anchor="start">generate_data.py</text>
+<text x="32" y="273" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">seeded, so every run</text>
+<text x="32" y="290" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">produces identical rows</text>
+<text x="32" y="307" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2328" text-anchor="start">built-in mess:</text>
+<text x="32" y="324" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">• ~5% late interactions</text>
+<text x="32" y="341" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">• ~1% duplicate rows</text>
+<text x="32" y="358" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">• tickets re-sent on change</text>
+<rect x="32" y="380" width="52.3" height="20" rx="10" fill="#e7f0fd" stroke="#0550ae" stroke-width="1"/>
+<text x="58.15" y="394" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#0550ae" text-anchor="middle">Python</text>
+<rect x="90.3" y="380" width="52.3" height="20" rx="10" fill="#e7f0fd" stroke="#0550ae" stroke-width="1"/>
+<text x="116.45" y="394" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#0550ae" text-anchor="middle">pandas</text>
+<path d="M192,300 L212,300" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="215" y="214" width="190" height="196" rx="8" fill="#f0f3f6" stroke="#424a53" stroke-width="1.5"/>
+<text x="227" y="236" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#424a53" text-anchor="start">Raw zone</text>
+<text x="227" y="256" font-family="ui-monospace, SFMono-Regular, &apos;SF Mono&apos;, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12" font-weight="400" fill="#1f2328" text-anchor="start">data/raw/</text>
+<text x="227" y="273" font-family="ui-monospace, SFMono-Regular, &apos;SF Mono&apos;, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">├ tickets/dt=…/</text>
+<text x="227" y="290" font-family="ui-monospace, SFMono-Regular, &apos;SF Mono&apos;, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">├ interactions/dt=…/</text>
+<text x="227" y="307" font-family="ui-monospace, SFMono-Regular, &apos;SF Mono&apos;, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">├ customers/dt=…/</text>
+<text x="227" y="324" font-family="ui-monospace, SFMono-Regular, &apos;SF Mono&apos;, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">└ agents/dt=…/</text>
+<text x="227" y="341" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">one folder per day,</text>
+<text x="227" y="358" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">overwritten on re-run</text>
+<rect x="227" y="380" width="58.35" height="20" rx="10" fill="#f0f3f6" stroke="#24292f" stroke-width="1"/>
+<text x="256.175" y="394" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#24292f" text-anchor="middle">Parquet</text>
+<path d="M310,160 L310,211" fill="none" stroke="#59636e" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<path d="M407,300 L427,300" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="430" y="196" width="590" height="330" rx="10" fill="#fffbe6" stroke="#7d4e00" stroke-width="1.5"/>
+<text x="446" y="221" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#7d4e00" text-anchor="start">DuckDB warehouse, built by dbt</text>
+<rect x="941.6" y="207" width="64.4" height="20" rx="10" fill="#ffebe0" stroke="#c4401a" stroke-width="1"/>
+<text x="973.8" y="221" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#c4401a" text-anchor="middle">dbt Core</text>
+<rect x="859.1" y="207" width="76.5" height="20" rx="10" fill="#fff8c5" stroke="#7d4e00" stroke-width="1"/>
+<text x="897.35" y="221" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#7d4e00" text-anchor="middle">dbt-duckdb</text>
+<rect x="800.8" y="207" width="52.3" height="20" rx="10" fill="#fff8c5" stroke="#7d4e00" stroke-width="1"/>
+<text x="826.95" y="221" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#7d4e00" text-anchor="middle">DuckDB</text>
+<path d="M740,160 L740,193" fill="none" stroke="#59636e" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<path d="M935,160 L935,193" fill="none" stroke="#59636e" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+<rect x="446" y="240" width="140" height="56" rx="8" fill="#f0f3f6" stroke="#59636e" stroke-width="1.5"/>
+<text x="458" y="262" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#59636e" text-anchor="start">seeds</text>
+<text x="458" y="282" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">SLA + channel targets</text>
+<rect x="446" y="312" width="140" height="196" rx="8" fill="#dafbe1" stroke="#1a7f37" stroke-width="1.5"/>
+<text x="458" y="334" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#1a7f37" text-anchor="start">staging</text>
+<text x="458" y="354" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">views</text>
+<text x="458" y="371" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">clean + rename</text>
+<text x="458" y="388" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">drop duplicates</text>
+<text x="458" y="405" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">keep the latest</text>
+<text x="458" y="422" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">version of a ticket</text>
+<text x="458" y="439" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start"></text>
+<text x="458" y="456" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2328" text-anchor="start">4 models</text>
+<rect x="608" y="240" width="168" height="110" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+<text x="620" y="262" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#9a6700" text-anchor="start">intermediate</text>
+<text x="620" y="282" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">views</text>
+<text x="620" y="299" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">SLA targets joined</text>
+<text x="620" y="316" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">handle time per ticket</text>
+<text x="620" y="333" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2328" text-anchor="start">2 models</text>
+<rect x="608" y="366" width="168" height="142" rx="8" fill="#fbefff" stroke="#8250df" stroke-width="1.5"/>
+<text x="620" y="388" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#8250df" text-anchor="start">snapshots</text>
+<text x="620" y="408" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">history of customers</text>
+<text x="620" y="425" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">and agents</text>
+<text x="620" y="442" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">valid_from / valid_to</text>
+<text x="620" y="459" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2328" text-anchor="start">2 snapshots</text>
+<rect x="620" y="478" width="76.5" height="20" rx="10" fill="#fbefff" stroke="#8250df" stroke-width="1"/>
+<text x="658.25" y="492" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#8250df" text-anchor="middle">SCD Type 2</text>
+<rect x="798" y="240" width="208" height="268" rx="8" fill="#ffebe9" stroke="#cf222e" stroke-width="1.5"/>
+<text x="810" y="262" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#cf222e" text-anchor="start">marts</text>
+<text x="810" y="282" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2328" text-anchor="start">facts (incremental merge)</text>
+<text x="810" y="299" font-family="ui-monospace, SFMono-Regular, &apos;SF Mono&apos;, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">fct_tickets</text>
+<text x="810" y="316" font-family="ui-monospace, SFMono-Regular, &apos;SF Mono&apos;, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">fct_interactions</text>
+<text x="810" y="333" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2328" text-anchor="start">dimensions (Type 2)</text>
+<text x="810" y="350" font-family="ui-monospace, SFMono-Regular, &apos;SF Mono&apos;, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">dim_customers</text>
+<text x="810" y="367" font-family="ui-monospace, SFMono-Regular, &apos;SF Mono&apos;, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">dim_agents</text>
+<text x="810" y="384" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2328" text-anchor="start">daily KPIs (incremental)</text>
+<text x="810" y="401" font-family="ui-monospace, SFMono-Regular, &apos;SF Mono&apos;, Menlo, Consolas, &apos;Liberation Mono&apos;, monospace" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">agg_daily_support_kpis</text>
+<text x="810" y="418" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start"></text>
+<text x="810" y="435" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#59636e" text-anchor="start">ready for BI / notebooks</text>
+<path d="M588,268 L605,268" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M588,330 L605,330" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M588,420 L605,420" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M778,295 L795,295" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#arrow)"/>
+<path d="M778,437 L795,437" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="20" y="546" width="1000" height="76" rx="10" fill="#f6f8fa" stroke="#424a53" stroke-width="1.5" stroke-dasharray="6 4"/>
+<rect x="34" y="558" width="100.7" height="20" rx="10" fill="#f0f3f6" stroke="#24292f" stroke-width="1"/>
+<text x="84.35" y="572" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#24292f" text-anchor="middle">GitHub Actions</text>
+<rect x="140.7" y="558" width="52.3" height="20" rx="10" fill="#e7f0fd" stroke="#0550ae" stroke-width="1"/>
+<text x="166.85" y="572" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#0550ae" text-anchor="middle">pytest</text>
+<rect x="199" y="558" width="40.2" height="20" rx="10" fill="#e7f0fd" stroke="#0550ae" stroke-width="1"/>
+<text x="219.1" y="572" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="11" font-weight="600" fill="#0550ae" text-anchor="middle">ruff</text>
+<text x="34" y="604" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="600" fill="#1f2328" text-anchor="start">On every push, fully offline:</text>
+<rect x="236" y="586" width="81.4" height="26" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="276.7" y="603" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2328" text-anchor="middle">ruff lint</text>
+<path d="M319.4,599 L331.4,599" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="335.4" y="586" width="246.4" height="26" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="458.6" y="603" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2328" text-anchor="middle">dbt build ×2 (first + incremental)</text>
+<path d="M583.8,599 L595.8,599" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="599.8" y="586" width="200.2" height="26" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="699.9" y="603" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2328" text-anchor="middle">pytest (replay = no change)</text>
+<path d="M802,599 L814,599" fill="none" stroke="#59636e" stroke-width="1.6" marker-end="url(#arrow)"/>
+<rect x="818" y="586" width="140.8" height="26" rx="6" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="888.4" y="603" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="12" font-weight="400" fill="#1f2328" text-anchor="middle">Airflow DAG import</text>
+<text x="1006" y="572" font-family="-apple-system, BlinkMacSystemFont, &apos;Segoe UI&apos;, &apos;Noto Sans&apos;, Helvetica, Arial, sans-serif" font-size="11" font-weight="400" font-style="italic" fill="#59636e" text-anchor="end">no cloud account, no Docker</text>
+</svg>
