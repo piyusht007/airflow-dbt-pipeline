@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install ruff
+      - run: ruff check .
+      - run: ruff format --check .
+      - name: README diagrams are up to date with their generator
+        run: |
+          python docs/diagrams/build_svgs.py
+          git diff --exit-code -- docs/diagrams
+
+  dbt-build:
+    name: dbt build (DuckDB)
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: ${{ github.workspace }}/dbt
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Generate 14 days of synthetic data
+        run: python -m pipeline.generate_data --start 2026-01-01 --days 14 --out data/raw
+      - name: dbt build (seeds, snapshots, models, tests)
+        working-directory: dbt
+        run: dbt build --target ci --vars '{run_date: "2026-01-14"}'
+      - name: dbt build again (incremental path + idempotency)
+        working-directory: dbt
+        run: dbt build --target ci --vars '{run_date: "2026-01-14"}'
+      - name: dbt docs generate
+        working-directory: dbt
+        run: dbt docs generate --target ci --vars '{run_date: "2026-01-14"}'
+      - uses: actions/upload-artifact@v5
+        with:
+          name: dbt-docs
+          path: |
+            dbt/target/index.html
+            dbt/target/catalog.json
+            dbt/target/manifest.json
+
+  pytest:
+    name: pytest (generator + end-to-end idempotency)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest -v
+
+  dag-integrity:
+    name: Airflow DAG import test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Airflow (constraints) + pytest
+        run: |
+          pip install "apache-airflow==2.10.5" \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.12.txt"
+          pip install pytest
+      - name: Parse DAGs
+        env:
+          AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+          AIRFLOW__CORE__UNIT_TEST_MODE: "true"
+        run: |
+          airflow db migrate
+          pytest -v tests/test_dag_integrity.py
