@@ -1,0 +1,33 @@
+version: 2
+
+snapshots:
+  - name: snap_customers
+    relation: ref('stg_support__customers')
+    description: >
+      SCD Type 2 history of customer attributes (segment, region, tier). Uses the
+      **timestamp** strategy on the source `updated_at`, so `dbt_valid_from` is the
+      business change time rather than the wall-clock time of the run — which keeps
+      history correct when days are replayed in order during a backfill.
+    config:
+      unique_key: customer_id
+      strategy: timestamp
+      updated_at: updated_at
+      dbt_valid_to_current: "cast('9999-12-31' as timestamp)"
+    columns:
+      - name: customer_id
+        data_tests: [not_null]
+
+  - name: snap_agents
+    relation: ref('stg_support__agents')
+    description: >
+      SCD Type 2 history of agent attributes (team, skill level, site). Used for
+      point-in-time joins: an interaction is attributed to the team the agent belonged
+      to *when the interaction happened*.
+    config:
+      unique_key: agent_id
+      strategy: timestamp
+      updated_at: updated_at
+      dbt_valid_to_current: "cast('9999-12-31' as timestamp)"
+    columns:
+      - name: agent_id
+        data_tests: [not_null]
