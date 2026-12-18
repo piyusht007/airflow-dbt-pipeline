@@ -1,0 +1,5 @@
+priority,first_response_target_min,resolution_target_hours
+urgent,15,8
+high,60,24
+medium,240,48
+low,480,96

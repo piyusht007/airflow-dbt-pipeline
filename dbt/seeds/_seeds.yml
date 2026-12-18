@@ -1,0 +1,22 @@
+version: 2
+
+seeds:
+  - name: sla_policies
+    description: Service-level targets per ticket priority (reference data, version-controlled).
+    columns:
+      - name: priority
+        data_tests: [unique, not_null]
+      - name: first_response_target_min
+        description: Minutes allowed between ticket creation and the first interaction.
+      - name: resolution_target_hours
+        description: Hours allowed between ticket creation and resolution.
+
+  - name: channel_targets
+    description: Operational targets per contact channel.
+    columns:
+      - name: channel
+        data_tests: [unique, not_null]
+      - name: target_handle_time_sec
+        description: Target average handle time (AHT) in seconds.
+      - name: target_csat
+        description: Target average CSAT score (1-5).

@@ -1,0 +1,12 @@
+support:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # Relative to the directory dbt is invoked from (the `dbt/` folder by default).
+      path: "{{ env_var('DUCKDB_PATH', 'support.duckdb') }}"
+      threads: 4
+    ci:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', 'ci.duckdb') }}"
+      threads: 4

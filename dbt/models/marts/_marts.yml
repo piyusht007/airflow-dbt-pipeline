@@ -1,0 +1,128 @@
+version: 2
+
+models:
+  - name: fct_tickets
+    description: >
+      One row per ticket with its latest state, SLA metrics and the customer's attributes
+      *at ticket creation* (point-in-time join to the SCD2 dimension).
+      **Incremental (merge on `ticket_id`)** with a `lookback_days` window on `_last_loaded_dt`.
+    config:
+      tags: ["incremental", "dq"]
+    columns:
+      - name: ticket_id
+        description: Grain of the table.
+        data_tests: [unique, not_null]
+      - name: customer_sk
+        description: Surrogate key of the customer version valid at `created_at`.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_sk
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["open", "pending", "resolved"]
+      - name: resolution_hours
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+      - name: first_response_minutes
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+      - name: is_resolution_breached
+        description: True when a resolved ticket exceeded `resolution_target_hours`; null while unresolved.
+      - name: _last_loaded_dt
+        description: Load date of the latest change that touched the ticket (drives the incremental window).
+
+  - name: fct_interactions
+    description: >
+      One row per interaction, deduplicated, with the agent's team/skill **as of the
+      interaction** (SCD2 point-in-time join). **Incremental (merge on `interaction_id`)**
+      with a `lookback_days` window on the load date, which absorbs late-arriving rows.
+    config:
+      tags: ["incremental", "dq"]
+    columns:
+      - name: interaction_id
+        data_tests: [unique, not_null]
+      - name: ticket_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_tickets')
+                field: ticket_id
+      - name: agent_sk
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_agents')
+                field: agent_sk
+      - name: handle_time_sec
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+      - name: is_late_arriving
+        description: True when the row landed in a partition after its event date.
+
+  - name: dim_customers
+    description: SCD Type 2 customer dimension derived from `snap_customers`.
+    data_tests:
+      - scd2_valid_windows:
+          arguments:
+            key_column: customer_id
+    columns:
+      - name: customer_sk
+        data_tests: [unique, not_null]
+      - name: is_current
+        description: Exactly one current row per customer (enforced by `scd2_valid_windows`).
+
+  - name: dim_agents
+    description: SCD Type 2 agent dimension derived from `snap_agents`.
+    data_tests:
+      - scd2_valid_windows:
+          arguments:
+            key_column: agent_id
+    columns:
+      - name: agent_sk
+        data_tests: [unique, not_null]
+
+  - name: agg_daily_support_kpis
+    description: >
+      Daily KPIs per channel (volume, resolution, SLA breach rate, AHT, CSAT).
+      **Incremental (merge on `kpi_date, channel`)** — every day in the lookback window is
+      recomputed from the fact tables, so re-runs replace numbers rather than add to them.
+    config:
+      tags: ["incremental", "dq"]
+    data_tests:
+      - unique_combination_of_columns:
+          arguments:
+            combination_of_columns: ["kpi_date", "channel"]
+    columns:
+      - name: kpi_date
+        data_tests: [not_null]
+      - name: channel
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["chat", "voice", "email"]
+      - name: resolution_sla_breach_rate
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: avg_csat_score
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 5

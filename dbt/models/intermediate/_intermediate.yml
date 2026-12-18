@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: int_interactions__rollup_by_ticket
+    description: Interaction metrics rolled up to ticket grain (count, handle time, CSAT, first touch).
+    columns:
+      - name: ticket_id
+        data_tests: [unique, not_null]
+      - name: last_interaction_loaded_dt
+        description: Most recent load date of any interaction for the ticket — used to detect late changes.
+
+  - name: int_tickets__enriched
+    description: >
+      Latest ticket state joined with interaction rollups and the SLA policy for its priority.
+      Computes first-response / resolution durations and SLA breach flags.
+    columns:
+      - name: ticket_id
+        data_tests: [unique, not_null]
+      - name: first_response_target_min
+        description: From the `sla_policies` seed. Null would mean an unmapped priority.
+        data_tests: [not_null]
+      - name: _last_loaded_dt
+        description: >
+          Latest load date that touched this ticket (ticket version or interaction). The
+          incremental window of `fct_tickets` filters on this column.
+        data_tests: [not_null]

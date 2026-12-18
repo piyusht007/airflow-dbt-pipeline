@@ -1,0 +1,53 @@
+version: 2
+
+sources:
+  - name: support_raw
+    description: >
+      Raw landing zone. Hive-partitioned Parquet files written by the ingest step
+      (`pipeline/generate_data.py`), one `dt=YYYY-MM-DD` folder per load date. dbt-duckdb
+      reads them in place via `read_parquet(..., hive_partitioning = true)`, which exposes
+      the partition folder as a `dt` column.
+    config:
+      meta:
+        external_location: >-
+          read_parquet('{{ env_var('RAW_DATA_DIR', '../data/raw') }}/{name}/dt=*/*.parquet',
+          hive_partitioning = true)
+    tables:
+      - name: customers
+        description: Full daily export of the customer master. One row per customer per `dt`.
+        columns:
+          - name: customer_id
+            description: Natural key of the customer.
+            data_tests: [not_null]
+          - name: updated_at
+            description: Last time any attribute of the customer changed in the source system.
+          - name: dt
+            description: Load (partition) date.
+
+      - name: agents
+        description: Full daily export of the support-agent roster. One row per agent per `dt`.
+        columns:
+          - name: agent_id
+            data_tests: [not_null]
+          - name: dt
+            description: Load (partition) date.
+
+      - name: tickets
+        description: >
+          CDC-style ticket change records. A ticket appears in the partition of the day it was
+          created and again in every partition where its status changed.
+        columns:
+          - name: ticket_id
+            data_tests: [not_null]
+          - name: dt
+            description: Load (partition) date.
+
+      - name: interactions
+        description: >
+          Customer/agent touches. ~5% arrive one day late (land in `event_date + 1`) and ~1%
+          are exact duplicates within a partition — both are handled downstream.
+        columns:
+          - name: interaction_id
+            data_tests: [not_null]
+          - name: dt
+            description: Load (partition) date.

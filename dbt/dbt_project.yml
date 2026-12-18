@@ -1,0 +1,58 @@
+name: support_analytics
+version: "1.0.0"
+config-version: 2
+profile: support
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+snapshot-paths: ["snapshots"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+
+clean-targets: ["target", "dbt_packages", "logs"]
+
+vars:
+  # The logical date being processed. Set by the orchestrator (`--vars '{run_date: 2026-01-07}'`).
+  # When unset, everything that has landed up to today is processed.
+  run_date: null
+  # How many days of already-landed partitions each incremental run re-reads.
+  # Must be >= the maximum expected lateness of source data.
+  lookback_days: 3
+
+models:
+  support_analytics:
+    staging:
+      +schema: staging
+      +materialized: view
+      +tags: ["staging"]
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+      +tags: ["intermediate"]
+    marts:
+      +schema: marts
+      +materialized: table
+      +tags: ["marts"]
+
+seeds:
+  support_analytics:
+    +schema: reference
+    sla_policies:
+      +column_types:
+        priority: varchar
+        first_response_target_min: integer
+        resolution_target_hours: integer
+    channel_targets:
+      +column_types:
+        channel: varchar
+        target_handle_time_sec: integer
+        target_csat: double
+
+snapshots:
+  support_analytics:
+    +schema: snapshots
+
+data_tests:
+  support_analytics:
+    +severity: error

@@ -1,0 +1,104 @@
+version: 2
+
+models:
+  - name: stg_support__tickets
+    description: >
+      Latest version of every ticket as of `run_date`, deduplicated from the CDC feed.
+      Column names and casing are normalised; `assigned_agent_id` becomes `agent_id`.
+    columns:
+      - name: ticket_id
+        description: Natural key of the ticket.
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_support__customers')
+                field: customer_id
+      - name: agent_id
+        description: Agent currently assigned to the ticket.
+        data_tests: [not_null]
+      - name: channel
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["chat", "voice", "email"]
+      - name: priority
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["low", "medium", "high", "urgent"]
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["open", "pending", "resolved"]
+      - name: created_at
+        data_tests: [not_null]
+      - name: resolved_at
+        description: Populated only when `status = 'resolved'`.
+      - name: _loaded_dt
+        description: Partition (load date) the winning record came from.
+
+  - name: stg_support__interactions
+    description: >
+      One row per interaction id, deduplicated (the raw feed contains exact duplicates).
+      Late-arriving rows are kept; `_loaded_dt` may be later than `interaction_date`.
+    columns:
+      - name: interaction_id
+        data_tests: [unique, not_null]
+      - name: ticket_id
+        data_tests: [not_null]
+      - name: handle_time_sec
+        data_tests:
+          - not_null
+          - accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 14400
+      - name: csat_score
+        description: 1-5 survey score; null when the customer did not answer.
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 5
+      - name: interaction_date
+        description: Event date (date part of `started_at`).
+      - name: _loaded_dt
+        description: Partition (load date) the row arrived in.
+
+  - name: stg_support__customers
+    description: Customer master as of `run_date` (latest landed full export).
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: segment
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["consumer", "smb", "enterprise"]
+      - name: tier
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["bronze", "silver", "gold"]
+      - name: updated_at
+        description: Drives the timestamp strategy of `snap_customers`.
+        data_tests: [not_null]
+
+  - name: stg_support__agents
+    description: Agent roster as of `run_date` (latest landed full export).
+    columns:
+      - name: agent_id
+        data_tests: [unique, not_null]
+      - name: skill_level
+        data_tests:
+          - accepted_range:
+              arguments:
+                min_value: 1
+                max_value: 5
+      - name: updated_at
+        description: Drives the timestamp strategy of `snap_agents`.
+        data_tests: [not_null]
