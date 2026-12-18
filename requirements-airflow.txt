@@ -1,0 +1,4 @@
+# Extra packages installed into the Airflow image (dbt is installed separately — see docker/airflow.Dockerfile)
+duckdb
+pandas
+pyarrow
